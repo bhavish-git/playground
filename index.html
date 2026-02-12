@@ -1,0 +1,384 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prg Playground</title>
+  <style>*{box-sizing:border-box}html,body{height:100%}body{margin:0;font:14px/1.5 'Segoe UI',system-ui,sans-serif;background:#1a1b26;color:#c0caf5;height:100%;display:flex;flex-direction:column;overflow:hidden}.head{display:flex;align-items:center;gap:1rem;padding:.5rem 1rem;background:#16161e;border-bottom:1px solid #363b54;flex-wrap:wrap}.head h1{margin:0;font-size:1.1rem;font-weight:600}.head .right{margin-left:auto;display:flex;align-items:center;gap:.5rem}.head label{font-size:.85rem;color:#c0caf5;display:inline-flex;align-items:center;gap:.4rem}.head select{background:#363b54;color:#c0caf5;border:none;border-radius:5px;padding:.4rem .75rem;font-size:.85rem;cursor:pointer;font-weight:500}.head select:hover{background:#414868}.head select:focus{outline:none}.head .btn-alt{padding:.4rem .75rem;font-size:.85rem;border:none;border-radius:5px;cursor:pointer;font-weight:500;background:#363b54;color:#c0caf5}.head .btn-alt:hover{background:#414868}.panels{flex:1;display:grid;grid-template-columns:var(--split-pct,50%) 6px 1fr;min-height:0;overflow:hidden}.resizer{background:#363b54;cursor:col-resize;user-select:none;flex-shrink:0}.resizer:hover{background:#414868}@media(max-width:768px){.panels{grid-template-columns:1fr;grid-template-rows:1fr 6px 1fr}.resizer{cursor:row-resize}}.panel{display:flex;flex-direction:column;border-right:1px solid #363b54;min-height:0}.panel:last-child{border-right:none}.panel-head{padding:.4rem .75rem;background:#24283b;font-size:.8rem;color:#7aa2f7}.panel-head select{background:#363b54;color:#c0caf5;border:none;border-radius:5px;padding:.4rem .75rem;font-size:.85rem;cursor:pointer;font-weight:500}.panel-head select:hover{background:#414868}#editor-wrap{flex:1;min-height:180px;overflow:hidden}#editor-wrap .monaco-editor{padding-top:8px}#output{flex:1;min-height:180px;padding:.75rem 1rem;overflow:auto;font-family:'Consolas',monospace;font-size:13px;white-space:pre-wrap;word-break:break-word;background:#1a1b26}.toolbar{padding:.5rem 1rem;background:#16161e;border-top:1px solid #363b54;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;position:relative}.run-status{margin-left:auto;font-size:.8rem;color:#565f89;min-height:1.2em}.toolbar button{padding:.4rem .75rem;font-size:.85rem;border:none;border-radius:5px;cursor:pointer;font-weight:500}.btn-run{background:#7aa2f7;color:#1a1b26}.btn-run:hover{background:#89b4fa}.btn-alt{background:#363b54;color:#c0caf5}.btn-alt:hover{background:#414868}.btn-run:disabled{opacity:.7;cursor:not-allowed}.font-size-wrap{display:flex;align-items:center;gap:.2rem}.font-size-wrap button{width:1.6rem;height:1.6rem;padding:0;font-size:1rem;line-height:1}.font-size-wrap span{min-width:2rem;text-align:center;font-size:.8rem;color:#565f89}.out-line{padding:.2rem .5rem;margin:.15rem 0;border-radius:4px;border-left:3px solid}.out-meta{color:#565f89;font-size:.8rem;margin-top:.25rem}#output:empty::after{content:'Run code (Ctrl+Enter) to see output.';color:#565f89;font-style:italic;padding:.5rem;display:block}.out-log{color:#9ece6a;background:rgba(158,206,106,.08);border-left-color:#9ece6a}.out-err{color:#f7768e;background:rgba(247,118,142,.1);border-left-color:#f7768e}.out-warn{color:#e0af68;background:rgba(224,175,104,.08);border-left-color:#e0af68}.out-json-key{color:#7dcfff}.out-json-str{color:#9ece6a}.out-json-num{color:#bb9af7}.out-json-bool{color:#ff9e64}.out-json-null{color:#565f89}.shortcut{font-size:.7rem;color:#565f89;margin-left:.25rem}.out-table{overflow-x:auto;margin:.25rem 0;font-size:12px}.out-table table{border-collapse:collapse;width:100%}.out-table th,.out-table td{border:1px solid #363b54;padding:.25rem .5rem;text-align:left}.out-table th{background:#24283b;color:#7aa2f7}.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;align-items:center;justify-content:center}.modal-overlay.show{display:flex}.modal-box{background:#16161e;border:1px solid #363b54;border-radius:8px;padding:1.25rem;max-width:360px;box-shadow:0 8px 32px rgba(0,0,0,.4)}.modal-box p{margin:0 0 1rem;color:#c0caf5;font-size:.9rem;line-height:1.4}.modal-box .modal-btns{display:flex;gap:.5rem;justify-content:flex-end}.modal-box .modal-btns button{padding:.4rem .75rem;font-size:.85rem;border:none;border-radius:5px;cursor:pointer;font-weight:500}.modal-box .modal-cancel{background:#363b54;color:#c0caf5}.modal-box .modal-cancel:hover{background:#414868}.modal-box .modal-proceed{background:#7aa2f7;color:#1a1b26}.modal-box .modal-proceed:hover{background:#89b4fa}</style>
+</head><body><div id="lang-switch-modal" class="modal-overlay" aria-hidden="true"><div class="modal-box" role="dialog" aria-labelledby="lang-modal-title"><p id="lang-modal-title">Switching language will reset the code to the default snippet for the selected language. Do you want to proceed?</p><div class="modal-btns"><button type="button" class="modal-cancel" id="lang-modal-cancel">Cancel</button><button type="button" class="modal-proceed" id="lang-modal-proceed">Continue</button></div></div></div><header class="head"><h1>Prg Playground</h1><div class="right"><label>Language <select id="lang"><option value="js" selected>JavaScript</option><option value="ts">TypeScript</option></select></label><label>Examples <select id="examples"><option value="">—</option></select></label><button type="button" class="btn-alt" id="copy" title="Copy code">Copy</button><button type="button" class="btn-alt" id="share" title="Copy shareable link">Share</button><button type="button" class="btn-alt" id="download" title="Download as .js or .ts">Download</button></div></header><div class="panels" id="panels"><div class="panel"><div class="panel-head">Code</div><div id="editor-wrap"></div></div><div class="resizer" id="resizer" title="Drag to resize" aria-label="Resize panels"></div><div class="panel"><div class="panel-head">Output</div><div id="output"></div></div></div><div class="toolbar"><button type="button" class="btn-run" id="run">Run <span class="shortcut">Ctrl+Enter</span></button><button type="button" class="btn-alt" id="clear">Clear output</button><button type="button" class="btn-alt" id="format">Format <span class="shortcut">Ctrl+Shift+F</span></button><span class="font-size-wrap" title="Editor font size"><button type="button" class="btn-alt" id="font-minus" aria-label="Decrease font size">−</button><span id="font-size-label">14</span><button type="button" class="btn-alt" id="font-plus" aria-label="Increase font size">+</button></span><span id="run-status" class="run-status" aria-live="polite"></span></div><script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs/loader.js"></script><script>
+    (function(){var MONACO_VS='https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs';
+      var INITIAL = "console.log('Hello, JS!');\n\nfunction greet(name) {\n  return `Hello, ${name}!`;\n}\n\nconst result = greet('World');\nconsole.log(result);\nconsole.log('2 + 2 =', 2 + 2);\n";
+      var INITIAL_TS = "console.log('Hello, TypeScript!');\n\nfunction greet(name: string): string {\n  return `Hello, ${name}!`;\n}\n\nconst result: string = greet('World');\nconsole.log(result);\nconsole.log('2 + 2 =', 2 + 2);\n";
+
+      var EXAMPLES_JS = {
+        fetch: "// Fetch and log JSON\nfetch('https://jsonplaceholder.typicode.com/posts/1')\n  .then(r => r.json())\n  .then(data => console.log(data))\n  .catch(e => console.error(e));\n",
+        array: "// Array methods\nconst nums = [3, 1, 4, 1, 5];\nconsole.log('filter > 2:', nums.filter(n => n > 2));\nconsole.log('map * 2:', nums.map(n => n * 2));\nconsole.log('reduce sum:', nums.reduce((a, b) => a + b, 0));\n",
+        promise: "// Promise chain\nPromise.resolve(10)\n  .then(x => x + 1)\n  .then(x => Promise.resolve(x * 2))\n  .then(x => console.log('Result:', x));\n",
+        class: "// Simple class\nclass Counter {\n  constructor() { this.n = 0; }\n  inc() { return ++this.n; }\n}\nconst c = new Counter();\nconsole.log(c.inc(), c.inc(), c.inc());\n",
+        async: "// Async/await\nasync function demo() {\n  const p = await Promise.resolve('done');\n  console.log(p);\n}\ndemo();\n",
+        dom: "// DOM-style (concept)\nconst el = { tagName: 'div', id: 'box', className: 'card', children: [] };\nconsole.log('Element:', el);\nconsole.dir(el);\n",
+        timer: "// Timer & interval\nconsole.log('Start');\nconst t = setTimeout(() => { console.log('Timeout after 1s'); }, 1000);\nlet n = 0;\nconst i = setInterval(() => { console.log('Tick', ++n); if (n >= 3) clearInterval(i); }, 300);\n",
+        regex: "// Regex\nconst text = 'Hello world 42';\nconst re = /(\\\\w+)\\\\s+(\\\\d+)/;\nconst match = text.match(re);\nconsole.log('Match:', match);\nconsole.log('Replace:', text.replace(/\\\\d+/, 'XX'));\n",
+        throttle: "// Throttle: run at most once per interval\nfunction throttle(fn, ms) {\n  let last = 0;\n  return function(...args) {\n    const now = Date.now();\n    if (now - last >= ms) { last = now; return fn.apply(this, args); }\n  };\n}\nconst logThrottled = throttle((x) => console.log('Throttled:', x), 500);\nconsole.log('Calling 5 times in a row (throttle 500ms):');\n[1,2,3,4,5].forEach((x, i) => { setTimeout(() => logThrottled(x), i * 100); });\n",
+        debounce: "// Debounce: run only after calls stop for delay\nfunction debounce(fn, ms) {\n  let t;\n  return function(...args) {\n    clearTimeout(t);\n    t = setTimeout(() => fn.apply(this, args), ms);\n  };\n}\nconst logDebounced = debounce((x) => console.log('Debounced:', x), 400);\nconsole.log('Calling 5 times quickly (debounce 400ms):');\n[1,2,3,4,5].forEach((x, i) => { setTimeout(() => logDebounced(x), i * 80); });\n"
+      };
+      var EXAMPLE_LIST_JS = [['fetch', 'Fetch API'], ['array', 'Array methods'], ['promise', 'Promise'], ['class', 'Class'], ['async', 'Async/await'], ['dom', 'DOM'], ['timer', 'Timer'], ['regex', 'Regex'], ['throttle', 'Throttle'], ['debounce', 'Debounce']];
+      var EXAMPLES_TS = {
+        fetch: "// Fetch and log JSON\nfetch('https://jsonplaceholder.typicode.com/posts/1')\n  .then(r => r.json())\n  .then((data: unknown) => console.log(data))\n  .catch((e: Error) => console.error(e));\n",
+        array: "// Array methods\nconst nums: number[] = [3, 1, 4, 1, 5];\nconsole.log('filter > 2:', nums.filter((n: number) => n > 2));\nconsole.log('map * 2:', nums.map((n: number) => n * 2));\nconsole.log('reduce sum:', nums.reduce((a: number, b: number) => a + b, 0));\n",
+        promise: "// Promise chain\nPromise.resolve(10)\n  .then((x: number) => x + 1)\n  .then((x: number) => Promise.resolve(x * 2))\n  .then((x: number) => console.log('Result:', x));\n",
+        class: "// Class with types\nclass Counter {\n  private n: number;\n  constructor() { this.n = 0; }\n  inc(): number { return ++this.n; }\n}\nconst c = new Counter();\nconsole.log(c.inc(), c.inc(), c.inc());\n",
+        async: "// Async/await\nasync function demo(): Promise<void> {\n  const p = await Promise.resolve('done');\n  console.log(p);\n}\ndemo();\n",
+        interface: "// Interface & types\ninterface User { id: number; name: string; }\nconst u: User = { id: 1, name: 'Alice' };\nconsole.log(u);\nconst double = (n: number): number => n * 2;\nconsole.log(double(21));\n",
+        generics: "// Generics\nfunction identity<T>(x: T): T { return x; }\nconsole.log(identity<string>('hello'));\nconsole.log(identity<number>(42));\n",
+        dom: "// DOM-style (concept)\nconst el: { tagName: string; id: string; className: string; children: unknown[] } = { tagName: 'div', id: 'box', className: 'card', children: [] };\nconsole.log('Element:', el);\nconsole.dir(el);\n",
+        timer: "// Timer & interval\nconsole.log('Start');\nconst t = setTimeout(() => { console.log('Timeout after 1s'); }, 1000);\nlet n = 0;\nconst i = setInterval(() => { console.log('Tick', ++n); if (n >= 3) clearInterval(i); }, 300);\n",
+        regex: "// Regex\nconst text = 'Hello world 42';\nconst re = /(\\\\w+)\\\\s+(\\\\d+)/;\nconst match = text.match(re);\nconsole.log('Match:', match);\nconsole.log('Replace:', text.replace(/\\\\d+/, 'XX'));\n",
+        throttle: "// Throttle example\nfunction throttle<T extends (...args: any[]) => void>(fn: T, delay: number) {\n  let lastCall = 0;\n  return (...args: Parameters<T>) => {\n    const now = Date.now();\n    if (now - lastCall >= delay) {\n      lastCall = now;\n      fn(...args);\n    }\n  };\n}\n\nconst log = (msg: string) => console.log(msg);\nconst throttledLog = throttle(log, 1000);\nthrottledLog('Hello');\n",
+        debounce: "// Debounce example\nfunction debounce<T extends (...args: any[]) => void>(fn: T, delay: number) {\n  let timer: ReturnType<typeof setTimeout> | null = null;\n  return (...args: Parameters<T>) => {\n    if (timer) clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), delay);\n  };\n}\n\nconst log = (msg: string) => console.log(msg);\nconst debouncedLog = debounce(log, 500);\ndebouncedLog('Hello');\n"
+      };
+      var EXAMPLE_LIST_TS = [['fetch', 'Fetch API'], ['array', 'Array methods'], ['promise', 'Promise'], ['class', 'Class'], ['async', 'Async/await'], ['interface', 'Interface & types'], ['generics', 'Generics'], ['dom', 'DOM'], ['timer', 'Timer'], ['regex', 'Regex'], ['throttle', 'Throttle'], ['debounce', 'Debounce']];
+
+      var MONACO_OPTIONS = {
+        value: INITIAL,
+        language: 'javascript',
+        theme: 'vs-dark',
+        automaticLayout: true,
+        fontSize: 14,
+        fontFamily: "'Consolas', 'Monaco', monospace",
+        minimap: { enabled: false },
+        scrollBeyondLastLine: false,
+        padding: { top: 8 },
+        suggest: { showKeywords: true, showSnippets: true, showFunctions: true, showMethods: true, showVariables: true, showFields: true, showConstructors: true },
+        quickSuggestions: { other: true, comments: false, strings: true },
+        parameterHints: { enabled: true },
+        formatOnPaste: true,
+        formatOnType: true,
+        tabSize: 2,
+        wordBasedSuggestions: 'matchingDocuments'
+      };var el={output:document.getElementById('output'),editorWrap:document.getElementById('editor-wrap'),run:document.getElementById('run'),runStatus:document.getElementById('run-status'),format:document.getElementById('format'),clear:document.getElementById('clear'),fontMinus:document.getElementById('font-minus'),fontPlus:document.getElementById('font-plus'),fontSizeLabel:document.getElementById('font-size-label'),download:document.getElementById('download'),copy:document.getElementById('copy'),share:document.getElementById('share'),examples:document.getElementById('examples'),lang:document.getElementById('lang'),langModal:document.getElementById('lang-switch-modal'),langModalCancel:document.getElementById('lang-modal-cancel'),langModalProceed:document.getElementById('lang-modal-proceed')};
+
+      var MIN_FONT=10,MAX_FONT=24,currentFontSize=14,editor,origConsole={log:console.log,error:console.error,warn:console.warn,dir:console.dir};function isTS(){return el.lang.value==='ts'}function getCode(){return editor?editor.getValue():''}function setCode(s){if(editor)editor.setValue(s||'')}function getInitialForLang(lang){return lang==='ts'?INITIAL_TS:INITIAL}function escapeHtml(s){
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function colorizeJson(text) {
+        var t = String(text).trim();
+        if ((t.indexOf('{') !== 0 && t.indexOf('[') !== 0) || t.length < 2) return null;
+        var s = escapeHtml(text);
+        s = s.replace(/"([^"]+)":/g, '<span class="out-json-key">"$1"</span>:');
+        s = s.replace(/: "((?:[^"\\]|\\.)*)"/g, function(_, v) { return ': <span class="out-json-str">"' + v + '"</span>'; });
+        s = s.replace(/: (-?\\d+\\.?\\d*)(?=[\\s,\\]}\\r\\n])/g, ': <span class="out-json-num">$1</span>');
+        s = s.replace(/: (true|false)(?=[\\s,\\]}\\r\\n])/g, ': <span class="out-json-bool">$1</span>');
+        s = s.replace(/: (null)(?=[\\s,\\]}\\r\\n])/g, ': <span class="out-json-null">$1</span>');
+        return s;
+      }
+
+      function stringify(args) {
+        return [].slice.call(args).map(function(a) {
+          return typeof a === 'object' ? JSON.stringify(a) : String(a);
+        }).join(' ');
+      }
+
+      function appendOut(text, cssClass) {
+        var div = document.createElement('div');
+        div.className = 'out-line ' + (cssClass || 'out-log');
+        var colored = colorizeJson(text);
+        if (colored) div.innerHTML = colored; else div.textContent = text;
+        el.output.appendChild(div);
+      }
+
+      function appendTable(data, columns) {
+        var div = document.createElement('div');
+        div.className = 'out-line out-table';
+        var table = document.createElement('table');
+        if (!data || typeof data !== 'object') {
+          div.textContent = String(data);
+          el.output.appendChild(div);
+          return;
+        }
+        var isArray = Array.isArray(data);
+        var keys = columns || (isArray ? (data[0] != null && typeof data[0] === 'object' && !Array.isArray(data[0]) ? Object.keys(data[0]) : ['(index)', 'value']) : Object.keys(data));
+        var rows = isArray ? data : [data];
+        var thead = document.createElement('thead');
+        var tr = document.createElement('tr');
+        keys.forEach(function(k) {
+          var th = document.createElement('th');
+          th.textContent = k;
+          tr.appendChild(th);
+        });
+        thead.appendChild(tr);
+        table.appendChild(thead);
+        var tbody = document.createElement('tbody');
+        rows.forEach(function(row, i) {
+          tr = document.createElement('tr');
+          keys.forEach(function(k) {
+            var td = document.createElement('td');
+            var val = isArray && keys[0] === '(index)' && k === '(index)' ? i : (isArray && keys[1] === 'value' && k === 'value' ? row : (row && row[k]));
+            td.textContent = val === undefined || val === null ? '' : String(val);
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        div.appendChild(table);
+        el.output.appendChild(div);
+      }
+
+      function execute(code){
+        try {
+          var fn = new Function(code);
+          var result = fn();
+          if (result !== undefined) appendOut('→ ' + stringify([result]), 'out-log');
+        } catch (e) {
+          appendOut(e.message || String(e), 'out-err');
+          if (e.stack) appendOut(e.stack, 'out-meta');
+        }
+      }
+
+      function runCode() {
+        el.output.innerHTML = '';
+        el.run.disabled = true;
+        el.runStatus.textContent = 'Running…';
+
+        console.log = origConsole.log;
+        console.error = origConsole.error;
+        console.warn = origConsole.warn;
+        console.dir = origConsole.dir;
+        console.table = origConsole.table;
+        console.log = function() { appendOut(stringify(arguments), 'out-log'); };
+        console.error = function() { appendOut(stringify(arguments), 'out-err'); };
+        console.warn = function() { appendOut(stringify(arguments), 'out-warn'); };
+        console.dir = function(obj) {
+          var text = typeof obj === 'object' && obj !== null ? JSON.stringify(obj, null, 2) : String(obj);
+          var colored = colorizeJson(text);
+          var div = document.createElement('div');
+          div.className = 'out-line out-log';
+          if (colored) div.innerHTML = colored; else div.textContent = text;
+          el.output.appendChild(div);
+        };
+        console.table = function(data, columns) {
+          appendTable(data, columns);
+        };
+
+        var start = performance.now();
+        function done() {
+          el.run.disabled = false;
+          var ms = Math.round(performance.now() - start);
+          el.runStatus.textContent = 'Done in ' + ms + ' ms';
+        }
+
+        var code = getCode();
+        if (isTS()) {
+          import('https://esm.sh/sucrase@3').then(function(m) {
+            try {
+              execute(m.transform(code, { transforms: ['typescript'] }).code);
+            } catch (e) {
+              appendOut('TypeScript compile error: ' + (e.message || String(e)), 'out-err');
+            }
+            done();
+          }).catch(function(e) {
+            appendOut('Load error: ' + (e.message || String(e)), 'out-err');
+            done();
+          });
+        } else {
+          try {
+            execute(code);
+          } finally {
+            done();
+          }
+        }
+      }
+
+      function setEditorLanguage(){
+        if (!editor) return;
+        var model = editor.getModel();
+        if (model) monaco.editor.setModelLanguage(model, isTS() ? 'typescript' : 'javascript');
+      }
+
+      function fillExamplesSelect() {
+        var list = isTS() ? EXAMPLE_LIST_TS : EXAMPLE_LIST_JS;
+        var html = '<option value="">—</option>';
+        for (var i = 0; i < list.length; i++) {
+          html += '<option value="' + list[i][0] + '">' + escapeHtml(list[i][1]) + '</option>';
+        }
+        el.examples.innerHTML = html;
+      }
+
+      function getExamplesForLang() {
+        return isTS() ? EXAMPLES_TS : EXAMPLES_JS;
+      }
+
+      function formatDoc() {
+        if (editor) editor.getAction('editor.action.formatDocument').run();
+      }
+
+      var STORAGE_KEY = 'playground-code';
+      var STORAGE_LANG = 'playground-lang';
+
+      function initFromHash() {
+        try {
+          var h = location.hash.slice(1);
+          if (h) {
+            setCode(decodeURIComponent(escape(atob(h))));
+            return true;
+          }
+        } catch (_) {}
+        return false;
+      }
+
+      function loadFromStorage() {
+        try {
+          var saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) setCode(saved);
+          var lang = localStorage.getItem(STORAGE_LANG);
+          if (lang && el.lang) el.lang.value = lang;
+        } catch (_) {}
+      }
+
+      function saveToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, getCode());
+          if (el.lang) localStorage.setItem(STORAGE_LANG, el.lang.value);
+        } catch (_) {}
+      }
+
+      function flashBtn(btn, text, ms) {
+        var orig = btn.textContent;
+        btn.textContent = text;
+        setTimeout(function() { btn.textContent = orig; }, ms || 1500);
+      }
+
+      function applyFontSize(delta) {
+        currentFontSize = Math.min(MAX_FONT, Math.max(MIN_FONT, currentFontSize + (delta || 0)));
+        if (el.fontSizeLabel) el.fontSizeLabel.textContent = currentFontSize;
+        if (editor) editor.updateOptions({ fontSize: currentFontSize });
+        try { localStorage.setItem('playground-fontSize', currentFontSize); } catch (_) {}
+      }
+
+      function downloadCode() {
+        var code = getCode();
+        var ext = isTS() ? 'ts' : 'js';
+        var blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'playground.' + ext;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+
+      // --- Monaco bootstrap ---
+      self.MonacoEnvironment = {
+        getWorkerUrl: function(_, label) {
+          if (label === 'javascript' || label === 'typescript') {
+            return MONACO_VS + '/language/typescript/ts.worker.js';
+          }
+          return MONACO_VS + '/editor/editor.worker.js';
+        }
+      };
+
+      if (typeof window.require === 'undefined') {
+        el.output.innerHTML = '<div class="out-line out-err">Monaco failed to load. Open from a web server (e.g. http://localhost) or check the console.</div>';
+        return;
+      }
+
+      window.require.config({ paths: { vs: MONACO_VS } });
+      window.require(['vs/editor/editor.main'], function() {
+        editor = monaco.editor.create(el.editorWrap, MONACO_OPTIONS);
+        try {
+          var savedFont = parseInt(localStorage.getItem('playground-fontSize'), 10);
+          if (savedFont >= MIN_FONT && savedFont <= MAX_FONT) {
+            currentFontSize = savedFont;
+            editor.updateOptions({ fontSize: currentFontSize });
+            if (el.fontSizeLabel) el.fontSizeLabel.textContent = currentFontSize;
+          }
+        } catch (_) {}
+        setEditorLanguage();
+        fillExamplesSelect();
+
+        editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, runCode);
+        editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.KeyF, formatDoc);
+
+        el.run.addEventListener('click', runCode);
+        el.format.addEventListener('click', formatDoc);
+        el.clear.addEventListener('click', function() { el.output.innerHTML = ''; });
+        (function() {
+          var resizer = document.getElementById('resizer');
+          var panels = document.getElementById('panels');
+          if (!resizer || !panels) return;
+          resizer.addEventListener('mousedown', function(e) {
+            e.preventDefault();
+            var onMove = function(e2) {
+              var r = panels.getBoundingClientRect();
+              var pct = ((e2.clientX - r.left) / r.width) * 100;
+              pct = Math.max(20, Math.min(80, pct));
+              panels.style.setProperty('--split-pct', pct + '%');
+              if (editor) editor.layout();
+            };
+            var onUp = function() {
+              document.removeEventListener('mousemove', onMove);
+              document.removeEventListener('mouseup', onUp);
+              document.body.style.userSelect = '';
+              document.body.style.cursor = '';
+            };
+            document.body.style.userSelect = 'none';
+            document.body.style.cursor = 'col-resize';
+            document.addEventListener('mousemove', onMove);
+            document.addEventListener('mouseup', onUp);
+          });
+        })();
+        if (el.fontMinus) el.fontMinus.addEventListener('click', function() { applyFontSize(-1); });
+        if (el.fontPlus) el.fontPlus.addEventListener('click', function() { applyFontSize(1); });
+        if (el.download) el.download.addEventListener('click', downloadCode);
+        el.copy.addEventListener('click', function() {
+          navigator.clipboard.writeText(getCode()).then(function() { flashBtn(el.copy, 'Copied!'); }).catch(function() { flashBtn(el.copy, 'Copy failed'); });
+        });
+        el.share.addEventListener('click', function() {
+          var code = getCode();
+          try {
+            var encoded = btoa(unescape(encodeURIComponent(code)));
+            var url = location.origin + location.pathname + '#' + encoded;
+            navigator.clipboard.writeText(url).then(function() { flashBtn(el.share, 'Link copied!'); }).catch(function() { flashBtn(el.share, 'Copy failed'); });
+          } catch (e) {
+            flashBtn(el.share, 'Share failed (Unicode?)');
+          }
+        });
+        el.lang.addEventListener('change', function() {
+          var newLang = el.lang.value;
+          var previousLang = newLang === 'ts' ? 'js' : 'ts';
+          el.lang.value = previousLang;
+          el.langModal.setAttribute('aria-hidden', 'false');
+          el.langModal.classList.add('show');
+          var hideModal = function() {
+            el.langModal.classList.remove('show');
+            el.langModal.setAttribute('aria-hidden', 'true');
+          };
+          var onCancel = function() { hideModal(); };
+          var onProceed = function() {
+            setCode(getInitialForLang(newLang));
+            el.lang.value = newLang;
+            setEditorLanguage();
+            fillExamplesSelect();
+            saveToStorage();
+            hideModal();
+          };
+          el.langModalCancel.addEventListener('click', onCancel, { once: true });
+          el.langModalProceed.addEventListener('click', onProceed, { once: true });
+        });
+        el.examples.addEventListener('change', function() {
+          var key = el.examples.value;
+          var examples = getExamplesForLang();
+          if (examples[key]) setCode(examples[key]);
+          el.examples.value = '';
+        });
+
+        if (!initFromHash()) {
+          loadFromStorage();
+          setEditorLanguage();
+        }
+        window.addEventListener('hashchange', function() { if (initFromHash()) setEditorLanguage(); });
+
+        var saveTimeout;
+        editor.getModel().onDidChangeContent(function() {
+          clearTimeout(saveTimeout);
+          saveTimeout = setTimeout(saveToStorage, 500);
+        });
+        el.lang.addEventListener('change', function() { saveToStorage(); });
+      });
+    })();
+  </script></body></html>
